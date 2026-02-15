@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>El Rescate del Bosque Encantado</title>
+<style>
+body{
+    margin:0;
+    font-family: 'Trebuchet MS', sans-serif;
+    background: linear-gradient(#0f2027,#203a43,#2c5364);
+    color:white;
+    text-align:center;
+    overflow:hidden;
+}
+
+#game{
+    padding:20px;
+}
+
+.fade-in{
+    animation: fadeIn 1.5s ease-in;
+}
+
+@keyframes fadeIn{
+    from{opacity:0;}
+    to{opacity:1;}
+}
+
+button{
+    padding:10px 20px;
+    margin:10px;
+    border:none;
+    border-radius:8px;
+    background:#ff4b2b;
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#ff416c;
+    transform:scale(1.05);
+}
+
+.health-bar{
+    width:300px;
+    height:20px;
+    background:red;
+    margin:10px auto;
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.health{
+    height:100%;
+    background:lime;
+    width:100%;
+    transition:0.3s;
+}
+
+#letter{
+    white-space:pre-line;
+    max-width:700px;
+    margin:auto;
+    text-align:left;
+    font-size:18px;
+}
+a{
+    color:#00ffcc;
+}
+</style>
+</head>
+<body>
+
+<div id="game" class="fade-in">
+    <h1>⚔️ El Guerrero y el Bosque Encantado</h1>
+    <div id="story"></div>
+    <div id="bars"></div>
+    <div id="actions"></div>
+    <div id="letter"></div>
+</div>
+
+<!-- Audios -->
+<audio id="bgm" loop src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a73467.mp3?filename=fantasy-game-background-loop-110624.mp3"></audio>
+<audio id="sword" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_5a4e2c36cb.mp3?filename=sword-slash-110624.mp3"></audio>
+<audio id="roar" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_8d4a8d8d21.mp3?filename=dragon-roar-110624.mp3"></audio>
+<audio id="victory" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_9fcb0f3a8b.mp3?filename=success-fanfare-110624.mp3"></audio>
+
+<script>
+const story = document.getElementById("story");
+const actions = document.getElementById("actions");
+const bars = document.getElementById("bars");
+const letterDiv = document.getElementById("letter");
+
+const bgm = document.getElementById("bgm");
+const sword = document.getElementById("sword");
+const roar = document.getElementById("roar");
+const victory = document.getElementById("victory");
+
+let playerHP = 100;
+let enemyHP = 100;
+
+function startGame(){
+    bgm.play();
+    story.innerHTML = "Un hechicero oscuro ha secuestrado a la princesa y la llevó a un bosque encantado. Tú, el guerrero, juras rescatarla.";
+    actions.innerHTML = `<button onclick="enterForest()">Entrar al bosque</button>`;
+}
+
+function enterForest(){
+    story.innerHTML = "Criaturas oscuras te atacan en el bosque...";
+    startCombat("Criatura Oscura");
+}
+
+function startCombat(enemyName){
+    enemyHP = 100;
+    bars.innerHTML = `
+        <p>Tu Vida</p>
+        <div class="health-bar"><div id="playerHealth" class="health"></div></div>
+        <p>Vida de ${enemyName}</p>
+        <div class="health-bar"><div id="enemyHealth" class="health"></div></div>
+    `;
+    actions.innerHTML = `
+        <button onclick="attack('${enemyName}')">Atacar</button>
+    `;
+}
+
+function attack(enemyName){
+    sword.play();
+    enemyHP -= 20;
+    playerHP -= 10;
+    updateBars();
+
+    if(enemyHP <= 0){
+        if(enemyName === "Dragón"){
+            victory.play();
+            story.innerHTML = "¡Derrotaste al Dragón en la cueva! Encuentras el mapa hacia la torre.";
+            actions.innerHTML = `<button onclick="finalBattle()">Ir a la torre</button>`;
+        }else{
+            story.innerHTML = "Venciste a la criatura. Encuentras una pista que te lleva a una cueva.";
+            actions.innerHTML = `<button onclick="dragonCave()">Entrar a la cueva</button>`;
+        }
+    }
+
+    if(playerHP <= 0){
+        story.innerHTML = "Has caído en batalla... pero el amor te da otra oportunidad.";
+        playerHP = 100;
+        enemyHP = 100;
+        updateBars();
+    }
+}
+
+function updateBars(){
+    document.getElementById("playerHealth").style.width = playerHP + "%";
+    document.getElementById("enemyHealth").style.width = enemyHP + "%";
+}
+
+function dragonCave(){
+    roar.play();
+    story.innerHTML = "En la cueva despiertas a un feroz Dragón 🔥";
+    startCombat("Dragón");
+}
+
+function finalBattle(){
+    story.innerHTML = "En la torre enfrentas al hechicero y lo derrotas con tu valentía.";
+    actions.innerHTML = `<button onclick="wedding()">Celebrar boda</button>`;
+    bars.innerHTML = "";
+}
+
+function wedding(){
+    victory.play();
+    story.innerHTML = "El reino celebra tu valentía. Te casas con la princesa en una ceremonia mágica 💍✨";
+    actions.innerHTML = `<button onclick="showLetter()">Ver mensaje final</button>`;
+}
+
+function showLetter(){
+    story.innerHTML = "";
+    actions.innerHTML = "";
+    const message = `Holis, mi amor.    
+La verdad me tarde mucho en hacer ese jueguito para ti, pero espero que te haya gustado demasiado, lamento no darte otra cosa pero es que habia estado estresada por la escuela, pero como quiera es un pequeño detalle que espero que disfrutes, gracias por estar conmigo en las buenas y en las malas, eres una persona muy especial para mi ya que me enseñaste a vivir y a amar no solo de palabra si no de corazon, me alegra poderte llamar mi novio y que pueda platicar contigo todos los dias. Tu eres la razon por la que me levanto en las mañanas y me ezfuerzo por ser una mejor persona con todos. TE AMO.`;
+
+    let i=0;
+    function typeWriter(){
+        if(i < message.length){
+            letterDiv.innerHTML += message.charAt(i);
+            i++;
+            setTimeout(typeWriter, 35);
+        }else{
+            letterDiv.innerHTML += `<br><br><a href="https://open.spotify.com/playlist/24VltQoNDzMyWmmym6yO6H?si=o5ev0LvHSFOmk0yOxmfrcA&pi=oewFUSf-TcaUT" target="_blank">🎵 Escucha nuestra playlist aquí</a>`;
+        }
+    }
+    typeWriter();
+}
+
+startGame();
+</script>
+
+</body>
+</html>
